@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Angooti - Booking Confirmed</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #2c2c2c;
+            --secondary-color: #8b7355;
+            --accent-gold: #c9a85c;
+            --text-primary: #1a1a1a;
+            --text-secondary: #666666;
+            --background: #fafafa;
+            --white: #ffffff;
+            --border-color: #e5e5e5;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: var(--background);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Navigation */
+        .navbar {
+            background: var(--white);
+            border-bottom: 1px solid var(--border-color);
+            padding: 20px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 32px;
+            font-weight: 600;
+            color: var(--primary-color);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 40px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--secondary-color);
+        }
+
+        .success-container {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 60px 20px;
+        }
+
+        .success-card {
+            background: var(--white);
+            max-width: 700px;
+            width: 100%;
+            padding: 60px 50px;
+            border: 1px solid var(--border-color);
+            text-align: center;
+        }
+
+        .success-icon {
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(135deg, #4caf50, #45a049);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 40px;
+            animation: scaleIn 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            box-shadow: 0 10px 30px rgba(76, 175, 80, 0.2);
+        }
+
+        .success-icon::after {
+            content: "✓";
+            font-size: 70px;
+            color: white;
+            font-weight: bold;
+        }
+
+        @keyframes scaleIn {
+            0% {
+                transform: scale(0) rotateZ(-45deg);
+            }
+            100% {
+                transform: scale(1) rotateZ(0deg);
+            }
+        }
+
+        .success-card h1 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 44px;
+            font-weight: 400;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            letter-spacing: 1px;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: 40px;
+            font-weight: 300;
+        }
+
+        .confirmation-number {
+            background: var(--background);
+            padding: 25px;
+            margin-bottom: 40px;
+            border: 1px solid var(--border-color);
+        }
+
+        .confirmation-number .label {
+            color: var(--text-secondary);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .confirmation-number .number {
+            font-family: 'Cormorant Garamond', serif;
+            color: var(--accent-gold);
+            font-size: 36px;
+            font-weight: 600;
+            letter-spacing: 2px;
+        }
+
+        .booking-details {
+            background: var(--white);
+            border: 1px solid var(--border-color);
+            padding: 35px;
+            margin-bottom: 40px;
+            text-align: left;
+        }
+
+        .booking-details h2 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 22px;
+            font-weight: 500;
+            color: var(--primary-color);
+            margin-bottom: 25px;
+            text-align: center;
+            letter-spacing: 1px;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 18px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .detail-label {
+            color: var(--text-secondary);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+
+        .detail-value {
+            color: var(--primary-color);
+            font-weight: 500;
+            font-size: 14px;
+            text-align: right;
+            max-width: 50%;
+        }
+
+        .payment-info {
+            background: #e8f5e9;
+            padding: 25px;
+            margin-bottom: 35px;
+            border: 1px solid #c8e6c9;
+        }
+
+        .payment-info h3 {
+            color: #2e7d32;
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+        }
+
+        .payment-id {
+            color: #1b5e20;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 13px;
+            word-break: break-all;
+            font-weight: 500;
+        }
+
+        .next-steps {
+            background: #fffbf5;
+            padding: 30px;
+            margin-bottom: 35px;
+            text-align: left;
+            border: 1px solid var(--border-color);
+        }
+
+        .next-steps h3 {
+            color: var(--secondary-color);
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 20px;
+            font-weight: 500;
+            margin-bottom: 20px;
+            text-align: center;
+            letter-spacing: 1px;
+        }
+
+        .next-steps ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .next-steps li {
+            color: var(--text-secondary);
+            padding: 12px 0;
+            padding-left: 30px;
+            position: relative;
+            font-size: 13px;
+            font-weight: 300;
+            line-height: 1.6;
+        }
+
+        .next-steps li::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: var(--accent-gold);
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn {
+            flex: 1;
+            min-width: 160px;
+            padding: 16px 30px;
+            border: none;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-gold);
+            color: var(--primary-color);
+            box-shadow: 0 10px 25px rgba(201, 168, 92, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--white);
+            color: var(--primary-color);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--accent-gold);
+            color: var(--accent-gold);
+        }
+
+        @media (max-width: 768px) {
+            .nav-container {
+                padding: 0 20px;
+            }
+
+            .logo {
+                font-size: 24px;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .success-card {
+                padding: 40px 25px;
+            }
+
+            .success-card h1 {
+                font-size: 32px;
+            }
+
+            .detail-row {
+                flex-direction: column;
+                gap: 8px;
+            }
+
+            .detail-value {
+                max-width: 100%;
+                text-align: left;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">Angooti</div>
+            <ul class="nav-links">
+                <li><a href="index.html">Book Another</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="success-container">
+        <div class="success-card">
+            <div class="success-icon"></div>
+            
+            <h1>Booking Confirmed</h1>
+            <p class="subtitle">Your jewelry experience has been successfully booked and payment received</p>
+
+            <div class="confirmation-number">
+                <div class="label">Confirmation Number</div>
+                <div class="number" id="confirmationNumber">-</div>
+            </div>
+
+            <div class="booking-details">
+                <h2>Experience Details</h2>
+                
+                <div class="detail-row">
+                    <span class="detail-label">Experience</span>
+                    <span class="detail-value" id="workshopName">-</span>
+                </div>
+
+                <div class="detail-row">
+                    <span class="detail-label">Date</span>
+                    <span class="detail-value" id="bookingDate">-</span>
+                </div>
+
+                <div class="detail-row">
+                    <span class="detail-label">Time</span>
+                    <span class="detail-value" id="bookingTime">-</span>
+                </div>
+
+                <div class="detail-row">
+                    <span class="detail-label">Duration</span>
+                    <span class="detail-value" id="bookingDuration">-</span>
+                </div>
+
+                <div class="detail-row">
+                    <span class="detail-label">Amount Paid</span>
+                    <span class="detail-value" id="amountPaid">-</span>
+                </div>
+            </div>
+
+            <div class="payment-info">
+                <h3>Payment Confirmed</h3>
+                <div class="payment-id" id="paymentId">Payment ID: -</div>
+            </div>
+
+            <div class="next-steps">
+                <h3>Next Steps</h3>
+                <ul>
+                    <li>A confirmation email has been sent to your registered email address</li>
+                    <li>You'll receive experience access details 24 hours before the session</li>
+                    <li>Join link and materials will be shared via email</li>
+                    <li>Save this confirmation number for your records</li>
+                </ul>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn btn-primary" onclick="downloadTicket()">Download Ticket</button>
+                <button class="btn btn-secondary" onclick="bookAnother()">Book Another Experience</button>
+            </div>
+        </div>
+    </div>    <script>
+        // Get payment result from sessionStorage
+        const paymentResult = JSON.parse(sessionStorage.getItem('paymentResult') || '{}');
+
+        // Generate confirmation number
+        const confirmationNumber = 'EXP' + Date.now().toString().slice(-8);
+
+        // Check if we have valid booking data
+        if (!paymentResult.workshop) {
+            // Redirect to home if no data
+            alert('No booking information found');
+            window.location.href = 'index.html';
+        } else {
+            // Populate the page with booking details
+            const workshopPrice = paymentResult.workshop.price;
+            const formattedPrice = workshopPrice.toLocaleString('en-IN');
+            
+            document.getElementById('confirmationNumber').textContent = confirmationNumber;
+            document.getElementById('workshopName').textContent = paymentResult.workshop.title;
+            document.getElementById('bookingDate').textContent = paymentResult.dateFormatted;
+            document.getElementById('bookingTime').textContent = paymentResult.time;
+            document.getElementById('bookingDuration').textContent = paymentResult.workshop.duration;
+            document.getElementById('amountPaid').textContent = `₹${formattedPrice}`;
+            
+            if (paymentResult.payment) {
+                document.getElementById('paymentId').textContent = `Payment ID: ${paymentResult.payment.id}`;
+            }
+        }
+
+        // Download ticket function
+        function downloadTicket() {
+            const workshopPrice = paymentResult.workshop.price;
+            const formattedPrice = workshopPrice.toLocaleString('en-IN');
+            
+            // Create a detailed ticket
+            const ticketContent = `
+═══════════════════════════════════════════════════════════
+            ANGOOTI JEWELRY EXPERIENCE
+         BOOKING CONFIRMATION TICKET
+═══════════════════════════════════════════════════════════
+
+Confirmation Number: ${confirmationNumber}
+Booking Date: ${new Date(paymentResult.timestamp).toLocaleString('en-IN', { 
+    dateStyle: 'full', 
+    timeStyle: 'short' 
+})}
+
+───────────────────────────────────────────────────────────
+EXPERIENCE DETAILS
+───────────────────────────────────────────────────────────
+
+Experience: ${paymentResult.workshop.title}
+Category: ${paymentResult.workshop.category || 'Jewelry Experience'}
+Level: ${paymentResult.workshop.level || 'All Levels'}
+
+Schedule:
+  Date: ${paymentResult.dateFormatted}
+  Time: ${paymentResult.time}
+  Duration: ${paymentResult.workshop.duration}
+
+───────────────────────────────────────────────────────────
+PAYMENT DETAILS
+───────────────────────────────────────────────────────────
+
+Amount Paid: ₹${formattedPrice}
+Payment ID: ${paymentResult.payment?.id || 'N/A'}
+Payment Status: CONFIRMED ✓
+
+───────────────────────────────────────────────────────────
+IMPORTANT INFORMATION
+───────────────────────────────────────────────────────────
+
+✓ Please arrive 15 minutes before your scheduled time
+✓ Bring a valid ID for verification
+✓ Experience materials will be provided
+✓ Email confirmation has been sent to your registered email
+✓ Access details will be shared 24 hours before the session
+
+Contact Us:
+  Website: https://angooti-responsible-template.webflow.io
+  Email: info@angooti.com
+
+───────────────────────────────────────────────────────────
+
+Thank you for choosing Angooti!
+We look forward to creating beautiful memories with you.
+
+═══════════════════════════════════════════════════════════
+            `;
+
+            // Create and download the file
+            const blob = new Blob([ticketContent], { type: 'text/plain; charset=utf-8' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Angooti_Ticket_${confirmationNumber}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+
+            // Show confirmation
+            alert('Your ticket has been downloaded successfully!\n\nPlease check your email for more details.');
+        }
+
+        // Book another experience
+        function bookAnother() {
+            // Clear session storage
+            sessionStorage.removeItem('bookingData');
+            sessionStorage.removeItem('paymentResult');
+            
+            // Redirect to home
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+</html>
