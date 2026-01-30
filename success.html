@@ -433,7 +433,10 @@
                 <button class="btn btn-secondary" onclick="bookAnother()">Book Another Experience</button>
             </div>
         </div>
-    </div>    <script>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script>
         // Get payment result from sessionStorage
         const paymentResult = JSON.parse(sessionStorage.getItem('paymentResult') || '{}');
 
@@ -466,76 +469,66 @@
         function downloadTicket() {
             const workshopPrice = paymentResult.workshop.price;
             const formattedPrice = workshopPrice.toLocaleString('en-IN');
-            
-            // Create a detailed ticket
-            const ticketContent = `
-═══════════════════════════════════════════════════════════
-            ANGOOTI JEWELRY EXPERIENCE
-         BOOKING CONFIRMATION TICKET
-═══════════════════════════════════════════════════════════
+            const bookingDateTime = new Date(paymentResult.timestamp).toLocaleString('en-IN', {
+                dateStyle: 'full',
+                timeStyle: 'short'
+            });
 
-Confirmation Number: ${confirmationNumber}
-Booking Date: ${new Date(paymentResult.timestamp).toLocaleString('en-IN', { 
-    dateStyle: 'full', 
-    timeStyle: 'short' 
-})}
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ unit: 'pt', format: 'a4' });
 
-───────────────────────────────────────────────────────────
-EXPERIENCE DETAILS
-───────────────────────────────────────────────────────────
+            let y = 60;
+            const left = 50;
+            const lineHeight = 18;
 
-Experience: ${paymentResult.workshop.title}
-Category: ${paymentResult.workshop.category || 'Jewelry Experience'}
-Level: ${paymentResult.workshop.level || 'All Levels'}
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(18);
+            doc.text('ANGOOTI JEWELRY EXPERIENCE', left, y);
+            y += 24;
+            doc.setFontSize(14);
+            doc.text('BOOKING CONFIRMATION TICKET', left, y);
+            y += 30;
 
-Schedule:
-  Date: ${paymentResult.dateFormatted}
-  Time: ${paymentResult.time}
-  Duration: ${paymentResult.workshop.duration}
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(12);
+            doc.text(`Confirmation Number: ${confirmationNumber}`, left, y); y += lineHeight;
+            doc.text(`Booking Date: ${bookingDateTime}`, left, y); y += lineHeight * 2;
 
-───────────────────────────────────────────────────────────
-PAYMENT DETAILS
-───────────────────────────────────────────────────────────
+            doc.setFont('helvetica', 'bold');
+            doc.text('EXPERIENCE DETAILS', left, y); y += lineHeight;
+            doc.setFont('helvetica', 'normal');
+            doc.text(`Experience: ${paymentResult.workshop.title}`, left, y); y += lineHeight;
+            doc.text(`Category: ${paymentResult.workshop.category || 'Jewelry Experience'}`, left, y); y += lineHeight;
+            doc.text(`Level: ${paymentResult.workshop.level || 'All Levels'}`, left, y); y += lineHeight;
+            doc.text(`Date: ${paymentResult.dateFormatted}`, left, y); y += lineHeight;
+            doc.text(`Time: ${paymentResult.time}`, left, y); y += lineHeight;
+            doc.text(`Duration: ${paymentResult.workshop.duration}`, left, y); y += lineHeight * 2;
 
-Amount Paid: ₹${formattedPrice}
-Payment ID: ${paymentResult.payment?.id || 'N/A'}
-Payment Status: CONFIRMED ✓
+            doc.setFont('helvetica', 'bold');
+            doc.text('PAYMENT DETAILS', left, y); y += lineHeight;
+            doc.setFont('helvetica', 'normal');
+            doc.text(`Amount Paid: ₹${formattedPrice}`, left, y); y += lineHeight;
+            doc.text(`Payment ID: ${paymentResult.payment?.id || 'N/A'}`, left, y); y += lineHeight;
+            doc.text('Payment Status: CONFIRMED', left, y); y += lineHeight * 2;
 
-───────────────────────────────────────────────────────────
-IMPORTANT INFORMATION
-───────────────────────────────────────────────────────────
+            doc.setFont('helvetica', 'bold');
+            doc.text('IMPORTANT INFORMATION', left, y); y += lineHeight;
+            doc.setFont('helvetica', 'normal');
+            const notes = [
+                '• Please arrive 15 minutes before your scheduled time',
+                '• Bring a valid ID for verification',
+                '• Experience materials will be provided',
+                '• Email confirmation has been sent to your registered email',
+                '• Access details will be shared 24 hours before the session'
+            ];
+            notes.forEach(note => { doc.text(note, left, y); y += lineHeight; });
+            y += lineHeight;
 
-✓ Please arrive 15 minutes before your scheduled time
-✓ Bring a valid ID for verification
-✓ Experience materials will be provided
-✓ Email confirmation has been sent to your registered email
-✓ Access details will be shared 24 hours before the session
+            doc.text('Contact: info@angooti.com', left, y);
 
-Contact Us:
-  Website: https://angooti-responsible-template.webflow.io
-  Email: info@angooti.com
+            doc.save(`Angooti_Ticket_${confirmationNumber}.pdf`);
 
-───────────────────────────────────────────────────────────
-
-Thank you for choosing Angooti!
-We look forward to creating beautiful memories with you.
-
-═══════════════════════════════════════════════════════════
-            `;
-
-            // Create and download the file
-            const blob = new Blob([ticketContent], { type: 'text/plain; charset=utf-8' });
-            const url = window.URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `Angooti_Ticket_${confirmationNumber}.txt`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            window.URL.revokeObjectURL(url);
-
-            // Show confirmation
-            alert('Your ticket has been downloaded successfully!\n\nPlease check your email for more details.');
+            alert('Your ticket PDF has been downloaded successfully!');
         }
 
         // Book another experience

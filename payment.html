@@ -386,17 +386,64 @@
     <script>
         // Configuration - Replace these with your actual Razorpay credentials
         const RAZORPAY_KEY_ID = 'rzp_test_SA56AL5q7SH39b'; // Replace with your actual key
+        const BACKEND_URL = 'http://localhost:3000'; // Change to your backend URL in production
         let AMOUNT = 49900; // Amount in paise (₹499 = 49900 paise)
         const CURRENCY = 'INR';
+
+        // Currency conversion (update if needed)
+        const USD_TO_INR = 83; // 1 USD ≈ 83 INR (adjust to your rate)
+
+        function parsePriceValue(value) {
+            if (typeof value === 'number' && !Number.isNaN(value)) {
+                return value;
+            }
+            if (typeof value !== 'string') {
+                return NaN;
+            }
+            const cleaned = value.replace(/[^0-9.]/g, '');
+            return cleaned ? Number(cleaned) : NaN;
+        }
+
+        function normalizeWorkshopPrice(workshop) {
+            if (!workshop) {
+                return null;
+            }
+
+            const explicitInr = parsePriceValue(workshop.priceInr);
+            if (!Number.isNaN(explicitInr) && explicitInr > 0) {
+                return { priceInr: explicitInr };
+            }
+
+            const rawPrice = parsePriceValue(workshop.price);
+            if (Number.isNaN(rawPrice)) {
+                return null;
+            }
+
+            const currency = (workshop.currency || '').toUpperCase();
+            const hasUsdSymbol = typeof workshop.price === 'string' && workshop.price.includes('$');
+
+            if (currency === 'USD' || hasUsdSymbol) {
+                return { priceInr: Math.round(rawPrice * USD_TO_INR) };
+            }
+
+            return { priceInr: rawPrice };
+        }
 
         // Get booking data from sessionStorage
         const bookingData = JSON.parse(sessionStorage.getItem('bookingData') || '{}');
 
         // Update page with booking details
         if (bookingData.workshop) {
-            const workshopPrice = bookingData.workshop.price;
+            const normalized = normalizeWorkshopPrice(bookingData.workshop);
+            const workshopPrice = normalized ? normalized.priceInr : 0;
             const formattedPrice = workshopPrice.toLocaleString('en-IN');
-            
+
+            bookingData.workshop.price = workshopPrice;
+            bookingData.workshop.priceInr = workshopPrice;
+            bookingData.workshop.currency = 'INR';
+
+            sessionStorage.setItem('bookingData', JSON.stringify(bookingData));
+
             document.getElementById('workshopName').textContent = bookingData.workshop.title;
             document.getElementById('workshopPrice').textContent = `₹${formattedPrice}`;
             document.getElementById('totalAmount').textContent = `₹${formattedPrice}`;
@@ -416,6 +463,7 @@
 
         const form = document.getElementById('paymentForm');
         const payButton = document.getElementById('payButton');
+        let customerDetails = null;
 
         form.addEventListener('submit', function(e) {
             e.preventDefault();
@@ -430,6 +478,8 @@
                 alert('Please fill all required fields');
                 return;
             }
+
+            customerDetails = { name, email, phone };
 
             // Disable button during processing
             payButton.disabled = true;
@@ -510,6 +560,11 @@
             // Here you can send the payment details to your backend for verification
             // verifyPayment(response);
 
+            // Send WhatsApp confirmation (best-effort)
+            if (customerDetails) {
+                sendWhatsAppConfirmation(paymentResult, customerDetails);
+            }
+
             // Redirect to success page
             window.location.href = 'success.html';
         }
@@ -531,13 +586,8 @@
 
         // Optional: Function to verify payment on your backend
         function verifyPayment(paymentData) {
-            // Change this URL to your backend:
-            // For local testing: http://localhost:3000
-            // For production: https://angooti-1.onrender.com
-            const backendUrl = 'https://angooti-1.onrender.com';
-            
             // Send payment details to your backend for verification
-            fetch(`${backendUrl}/api/verify-payment`, {
+            fetch(`${BACKEND_URL}/api/verify-payment`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -554,6 +604,45 @@
             })
             .catch(error => {
                 console.error('Verification error:', error);
+            });
+        }
+
+        function sanitizePhoneNumber(value) {
+            return String(value || '').replace(/[^0-9]/g, '');
+        }
+
+        function sendWhatsAppConfirmation(paymentResult, customer) {
+            const phone = sanitizePhoneNumber(customer.phone);
+            if (!phone) {
+                return;
+            }
+
+            fetch(`${BACKEND_URL}/api/send-whatsapp`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    phone,
+                    customer,
+                    booking: {
+                        title: paymentResult.workshop.title,
+                        category: paymentResult.workshop.category,
+                        level: paymentResult.workshop.level,
+                        date: paymentResult.dateFormatted,
+                        time: paymentResult.time,
+                        duration: paymentResult.workshop.duration,
+                        amount: paymentResult.workshop.price
+                    },
+                    confirmationNumber
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                console.log('WhatsApp send result:', data);
+            })
+            .catch(error => {
+                console.error('WhatsApp send error:', error);
             });
         }
     </script>

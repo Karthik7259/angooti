@@ -2,6 +2,7 @@ const express = require('express');
 const Razorpay = require('razorpay');
 const crypto = require('crypto');
 const cors = require('cors');
+const fetch = require('node-fetch');
 require('dotenv').config();
 
 const app = express();
@@ -106,6 +107,86 @@ app.post('/api/send-confirmation', (req, res) => {
     res.status(500).json({ 
       success: false, 
       message: 'Failed to send email' 
+    });
+  }
+});
+
+/**
+ * Send WhatsApp booking details
+ * POST /api/send-whatsapp
+ */
+app.post('/api/send-whatsapp', async (req, res) => {
+  try {
+    const { phone, customer, booking, confirmationNumber } = req.body;
+
+    if (!phone || !booking) {
+      return res.status(400).json({
+        success: false,
+        message: 'Missing phone or booking data'
+      });
+    }
+
+    const token = process.env.WHATSAPP_TOKEN;
+    const phoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID;
+    const apiVersion = process.env.WHATSAPP_API_VERSION || 'v19.0';
+
+    if (!token || !phoneNumberId) {
+      return res.status(500).json({
+        success: false,
+        message: 'WhatsApp credentials not configured'
+      });
+    }
+
+    const message = [
+      'Angooti Booking Confirmed ✅',
+      '',
+      `Confirmation: ${confirmationNumber || 'N/A'}`,
+      `Experience: ${booking.title || 'N/A'}`,
+      `Date: ${booking.date || 'N/A'}`,
+      `Time: ${booking.time || 'N/A'}`,
+      `Duration: ${booking.duration || 'N/A'}`,
+      `Amount: ₹${Number(booking.amount || 0).toLocaleString('en-IN')}`,
+      '',
+      `Name: ${customer?.name || 'Guest'}`,
+      `Email: ${customer?.email || 'N/A'}`,
+      '',
+      'Thank you for choosing Angooti!'
+    ].join('\n');
+
+    const response = await fetch(`https://graph.facebook.com/${apiVersion}/${phoneNumberId}/messages`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        messaging_product: 'whatsapp',
+        to: phone,
+        type: 'text',
+        text: { body: message }
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      return res.status(response.status).json({
+        success: false,
+        message: 'WhatsApp send failed',
+        error: data
+      });
+    }
+
+    res.json({
+      success: true,
+      message: 'WhatsApp message sent',
+      data
+    });
+  } catch (error) {
+    console.error('WhatsApp error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Failed to send WhatsApp message'
     });
   }
 });
