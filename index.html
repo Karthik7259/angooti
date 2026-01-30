@@ -907,22 +907,24 @@
 
             monthDisplay.textContent = currentMonth.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
 
-            const firstDay = new Date(year, month, 1).getDay();
-            const daysInMonth = new Date(year, month + 1, 0).getDate();
             const today = new Date();
             today.setHours(0, 0, 0, 0);
+            const isCurrentMonth = year === today.getFullYear() && month === today.getMonth();
+            const startDay = isCurrentMonth ? today.getDate() : 1;
+            const firstDay = new Date(year, month, startDay).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
 
             // Day headers
             const dayHeaders = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
             let calendarHTML = dayHeaders.map(day => `<div class="day-header">${day}</div>`).join('');
 
-            // Empty cells for days before month starts
+            // Empty cells for days before the start day
             for (let i = 0; i < firstDay; i++) {
                 calendarHTML += '<div class="calendar-day disabled"></div>';
             }
 
-            // Days of the month
-            for (let day = 1; day <= daysInMonth; day++) {
+            // Days of the month (start from today if current month)
+            for (let day = startDay; day <= daysInMonth; day++) {
                 const date = new Date(year, month, day);
                 const isPast = date < today;
                 const isSelected = selectedDate && selectedDate.getTime() === date.getTime();
@@ -1046,7 +1048,16 @@
 
         // Month navigation
         document.getElementById('prevMonth').addEventListener('click', function() {
-            currentMonth.setMonth(currentMonth.getMonth() - 1);
+            const today = new Date();
+            const minMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+            const candidate = new Date(currentMonth);
+            candidate.setMonth(candidate.getMonth() - 1);
+
+            if (candidate < minMonth) {
+                return;
+            }
+
+            currentMonth = candidate;
             renderCalendar();
         });
 
