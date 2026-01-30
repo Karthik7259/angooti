@@ -531,8 +531,13 @@
 
         // Optional: Function to verify payment on your backend
         function verifyPayment(paymentData) {
+            // Change this URL to your backend:
+            // For local testing: http://localhost:3000
+            // For production: https://angooti-1.onrender.com
+            const backendUrl = 'https://angooti-1.onrender.com';
+            
             // Send payment details to your backend for verification
-            fetch('/verify-payment', {
+            fetch(`${backendUrl}/api/verify-payment`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
